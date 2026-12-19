@@ -1,0 +1,11 @@
+{
+  "name": "code-auditor",
+  "version": "1.0.0",
+  "description": "Code auditor tool: audits files, directories, package.json, and dependencies for security issues, best practices, and quality",
+  "main": "lib/index.js",
+  "scripts": {
+    "test": "node tests/code-auditor.test.js",
+    "ui": "npx serve static -l 3001"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeAuditor - Code Quality Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .metric-card { transition: transform 0.2s; }
+    .metric-card:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+  <nav class="bg-slate-800 border-b border-slate-700 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">CodeAuditor</h1>
+        <p class="text-slate-400 text-sm">Code Quality & Security Dashboard</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="bg-cyan-500 hover:bg-cyan-600 px-4 py-2 rounded-lg text-sm font-medium">Scan</button>
+        <button class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-medium">Export</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="p-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="metric-card bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <div class="text-slate-400 text-xs uppercase tracking-wider">Health Score</div>
+          <div class="text-3xl font-bold text-green-400 mt-1">87</div>
+          <div class="text-xs text-slate-500 mt-1">/100</div>
+        </div>
+        <div class="metric-card bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <div class="text-slate-400 text-xs uppercase tracking-wider">Issues Found</div>
+          <div class="text-3xl font-bold text-red-400 mt-1">23</div>
+          <div class="text-xs text-slate-500 mt-1">5 critical</div>
+        </div>
+        <div class="metric-card bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <div class="text-slate-400 text-xs uppercase tracking-wider">Files Scanned</div>
+          <div class="text-3xl font-bold text-blue-400 mt-1">142</div>
+          <div class="text-xs text-slate-500 mt-1">across 8 dirs</div>
+        </div>
+        <div class="metric-card bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <div class="text-slate-400 text-xs uppercase tracking-wider">Complexity</div>
+          <div class="text-3xl font-bold text-yellow-400 mt-1">12.4</div>
+          <div class="text-xs text-slate-500 mt-1">avg cyclomatic</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <h3 class="text-lg font-semibold mb-4 text-cyan-400">Quality Metrics</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-300">Maintainability Index</span>
+              <div class="flex items-center gap-2">
+                <div class="w-32 bg-slate-700 rounded-full h-2">
+                  <div class="bg-green-400 h-2 rounded-full" style="width: 85%"></div>
+                </div>
+                <span class="text-sm text-green-400">85</span>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-300">Halstead Volume</span>
+              <div class="flex items-center gap-2">
+                <div class="w-32 bg-slate-700 rounded-full h-2">
+                  <div class="bg-blue-400 h-2 rounded-full" style="width: 72%"></div>
+                </div>
+                <span class="text-sm text-blue-400">72</span>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-300">Code Smells</span>
+              <div class="flex items-center gap-2">
+                <div class="w-32 bg-slate-700 rounded-full h-2">
+                  <div class="bg-yellow-400 h-2 rounded-full" style="width: 45%"></div>
+                </div>
+                <span class="text-sm text-yellow-400">45</span>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-300">Technical Debt (hrs)</span>
+              <div class="flex items-center gap-2">
+                <div class="w-32 bg-slate-700 rounded-full h-2">
+                  <div class="bg-red-400 h-2 rounded-full" style="width: 30%"></div>
+                </div>
+                <span class="text-sm text-red-400">30</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <h3 class="text-lg font-semibold mb-4 text-cyan-400">Issue Distribution</h3>
+          <div id="issueChart" class="h-48"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
+        <h3 class="text-lg font-semibold mb-4 text-cyan-400">Recent Issues</h3>
+        <div class="space-y-2">
+          <div class="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg">
+            <span class="px-2 py-1 bg-red-500/20 text-red-400 text-xs rounded">CRITICAL</span>
+            <span class="text-sm text-slate-300 flex-1">Hardcoded secret in auth.js:42</span>
+            <span class="text-xs text-slate-500">2h ago</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg">
+            <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 text-xs rounded">HIGH</span>
+            <span class="text-sm text-slate-300 flex-1">eval() usage in parser.js:15</span>
+            <span class="text-xs text-slate-500">3h ago</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-slate-700/50 rounded-lg">
+            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded">MEDIUM</span>
+            <span class="text-sm text-slate-300 flex-1">Console.log in utils.js:88</span>
+            <span class="text-xs text-slate-500">5h ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const data = [
+      { label: 'Critical', value: 5, color: '#ef4444' },
+      { label: 'High', value: 8, color: '#f59e0b' },
+      { label: 'Medium', value: 7, color: '#3b82f6' },
+      { label: 'Low', value: 3, color: '#6b7280' }
+    ];
+    const width = 300, height = 200;
+    const svg = d3.select('#issueChart').append('svg').attr('width', width).attr('height', height);
+    const radius = Math.min(width, height) / 2 - 20;
+    const g = svg.append('g').attr('transform', `translate(${width/2},${height/2})`);
+    const pie = d3.pie().value(d => d.value);
+    const arc = d3.arc().innerRadius(radius * 0.5).outerRadius(radius);
+    g.selectAll('path').data(pie(data)).enter().append('path')
+      .attr('d', arc).attr('fill', d => d.data.color);
+  </script>
+</body>
+</html>
