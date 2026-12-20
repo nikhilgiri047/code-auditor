@@ -1,45 +1,74 @@
-<div align="center">
-  <img src="docs/banner.svg" alt="code-auditor banner" width="100%" />
-</div>
+# code-auditor
+
+> **Most auditors give you a score. code-auditor shows you the issues behind it.**
+
+Code auditing tool that analyzes source files, directories, package.json, and dependencies for security, quality, and best-practice issues. Zero runtime dependencies. Reports in Markdown, JSON, or HTML with a 0-100 health score.
+
+**Who it's for:** developers running a quick audit before a pull request, teams adding a quality gate to CI, and maintainers reviewing a new dependency or package.json.
 
 <p align="center">
   <a href="https://github.com/nikhilgiri047/code-auditor/actions/workflows/ci.yml"><img src="https://github.com/nikhilgiri047/code-auditor/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
   <a href="https://github.com/nikhilgiri047/code-auditor/releases"><img src="https://img.shields.io/github/v/release/nikhilgiri047/code-auditor?color=7c3aed&label=release" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e.svg" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/runtime-Node.js%2018%2B-339933?logo=node.js&logoColor=white" alt="Node.js 18+" />
-  <a href="https://github.com/nikhilgiri047/code-auditor/stargazers"><img src="https://img.shields.io/github/stars/nikhilgiri047/code-auditor?style=social" alt="GitHub stars" /></a>
-</p>
-
-<h3 align="center">Audit source files and dependencies for security, quality, and best-practice issues.</h3>
-
-<p align="center">Code auditing tool that analyzes source files, directories, package.json, and dependencies for security, quality, and best-practice issues.</p>
-
-<p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> &middot;
-  <a href="#key-features"><strong>Features</strong></a> &middot;
-  <a href="#how-it-works"><strong>How it works</strong></a> &middot;
-  <a href="https://github.com/nikhilgiri047/code-auditor/discussions"><strong>Discussions</strong></a>
+  <img src="https://img.shields.io/badge/dependencies-zero-0ea5e9" alt="Zero dependencies" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="code-auditor dashboard" width="100%" />
+  <img src="docs/screenshots/overview.png" alt="code-auditor dashboard: scored audit report with security, quality, and dependency issues grouped by severity" width="100%" />
 </p>
+
+### The 3 audit passes
+
+Run code-auditor on your codebase and receive:
+
+- **Security** — hardcoded secrets, debug statements, vulnerable dependencies
+- **Quality** — console.log, eval(), TODO/FIXME, line-length violations
+- **Package** — package.json validation, dependency vulnerability scanning
+
+### What you'll get
+
+Audit a directory or file and receive:
+
+- **Security findings** — passwords, API keys, tokens in source
+- **Debug detection** — console.log and eval() usage with line numbers
+- **Maintainability** — complexity, maintainability index, technical debt estimate
+- **Package health** — required fields check, scripts, engines, description
+- **Vulnerability scanning** — known risky npm packages
+- **TODO/FIXME tracking** with severity and configurable ignore rules
+- **0-100 health score** with severity breakdown (error/warning/info)
+- **Custom ignore rules** — exclude directories, files, or patterns
+- **CLI** for terminals and scripts
+
+## Contents
+
+- [Why code-auditor?](#why-code-auditor)
+- [Key features](#key-features)
+- [Quick start](#quick-start)
+- [Example output](#example-output)
+- [The 3-pass difference](#the-3-pass-difference)
+- [How it works](#how-it-works)
+- [API](#api)
+- [Dashboard](#dashboard)
+- [Limitations](#limitations)
+- [Documentation](#documentation)
+- [FAQ](#faq)
+- [Getting help](#getting-help)
+- [Contributing](#contributing)
+- [License](#license)
+- [Roadmap](#roadmap)
 
 ## Why code-auditor?
 
-Code review misses the same issues every time: a committed secret, a leftover console.log, an eval call, a stale TODO. code-auditor scans files, directories, package.json, and dependencies in one pass, scores the health of the codebase, and writes reports in Markdown, JSON, or HTML.
+Most auditors focus on one thing: security scanners, lint rules, or package checks. code-auditor does all three in one pass. Zero runtime dependencies. No cloud calls. No telemetry. Every result is computed locally and explained.
 
 | | code-auditor | Typical alternative |
 | --- | :---: | :---: |
 | One pass for security, quality, and package checks | Yes | Separate tools |
 | Zero runtime dependencies | Yes | Large dependency tree |
 | Reports in Markdown, JSON, and HTML | Yes | One format |
-
-## Who it's for
-
-- Developers running a quick audit before a pull request
-- Teams adding a quality gate to CI
-- Maintainers reviewing a new dependency or package.json
+| Custom ignore rules plus CLI and library API | Yes | CLI only |
+| Health score across all findings | Yes | Score only for one category |
 
 ## Key features
 
@@ -56,30 +85,105 @@ Code review misses the same issues every time: a committed secret, a leftover co
 
 **Requirements:** Node.js 18+. Zero runtime dependencies.
 
-```bash
-npm install -g code-auditor
-code-auditor audit .
-code-auditor report --format markdown
+1. Install:
+
+   ```bash
+   npm install code-auditor
+   ```
+
+2. Audit a directory:
+
+   ```bash
+   npx code-auditor audit .
+   ```
+
+3. Generate a report:
+
+   ```bash
+   npx code-auditor report --format markdown > audit.md
+   npx code-auditor report --format json > audit.json
+   npx code-auditor report --format html > audit.html
+   ```
+
+4. From the CLI:
+
+   ```bash
+   code-auditor audit ./src --format json > audit.json
+   ```
+
+## Example output
+
+```
+code-auditor audit
+Directory: ./src
+Score: 78/100  (Pass)
+Issues: 5  (error 2, warning 2, info 1)
+
+Security:
+  1. [SECRET-001] Password found in source (line 42)
+
+Quality:
+  2. [QC-012] console.log on line 17
+  3. [QC-003] eval() usage detected on line 55
+
+Package:
+  4. [PKG-003] Missing description in package.json
+
+Info:
+  5. [INFO-001] TODO comment on line 100
 ```
 
-A scored audit report in the terminal with findings grouped by severity.
+## The 3-pass difference
 
-## Usage
+Most auditors show you one type of issue. code-auditor shows you all three.
 
-```bash
-code-auditor audit ./src --format json > audit.json
-code-auditor report --format html > audit.html
-```
+**Security** — detects passwords, API keys, tokens hardcoded in source, plus vulnerable npm packages.
+
+**Quality** — detects console.log, eval(), TODO/FIXME comments, and line-length violations.
+
+**Package** — validates package.json, checks for known risky dependencies.
+
+This is the difference between "your code has a secret" and "your code has a secret, two debug statements, and a missing package description."
 
 ## How it works
 
 The analysis is deterministic and explainable. Core building blocks:
 
 - Cyclomatic complexity and Halstead metrics
-- Maintainability index and technical-debt estimate
+- Maintainability index formula
 - Security scoring across findings
+- Pattern matching for secrets, debug statements, and TODO/FIXME
 
 Every result is computed locally. No cloud calls, no telemetry, no hidden heuristics.
+
+## API
+
+```js
+const { CodeAuditor } = require('code-auditor');
+
+const auditor = new CodeAuditor();
+const result = auditor.auditDirectory('./src');
+
+console.log(result.score);        // 0-100
+console.log(result.errors);       // array of error findings
+console.log(result.warnings);     // array of warning findings
+console.log(result.info);         // array of info findings
+console.log(result.stats);        // { total, error, warning, info }
+console.log(auditor.getIgnored()); // list of ignored patterns
+```
+
+Advanced helpers are available on the same instance: `auditFile`, `auditPackage`, `generateReport`, `getRules`, `getFindings`.
+
+## Dashboard
+
+The local dashboard (`ui/dashboard.html`) shows the scored audit report with findings grouped by severity, the 3-pass breakdown, and the health score. It supports light and dark themes. It runs fully offline: no CDNs, no network calls.
+
+## Limitations
+
+- Input is source code (JavaScript/TypeScript) and package.json; other formats are not supported.
+- Secret detection uses pattern matching; entropy-based detection is not supported.
+- The dashboard shows sample data; load your own code to see real numbers.
+- Ignore rules use simple glob patterns; complex regex is not supported.
 
 ## Documentation
 
@@ -88,10 +192,48 @@ Every result is computed locally. No cloud calls, no telemetry, no hidden heuris
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup and pull request rules
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community standards
 
+## FAQ
+
+**Does it run in a browser?** The dashboard is plain HTML/CSS/JS and works offline. The auditor runs on Node.js.
+
+**Can I use it in CI?** Yes. Call `auditor.auditDirectory()` in a Node script and fail the build on a low score.
+
+**Does it send data anywhere?** No. All computation runs on your machine.
+
+**Why 0-100 health score?** The score weights errors -20, warnings -10, info -2, so a clean codebase scores 100.
+
+## Getting help
+
+- Open an [issue](https://github.com/nikhilgiri047/code-auditor/issues) for bugs or feature requests.
+- Start a [discussion](https://github.com/nikhilgiri047/code-auditor/discussions) for questions.
+- See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, run the test suite, and keep changes focused.
 
+```bash
+npm install
+npm test
+```
+
 ## License
 
-MIT &copy; [nikhilgiri047](https://github.com/nikhilgiri047/code-auditor). See [LICENSE](LICENSE).
+MIT &copy; [nikhilgiri047](https://github.com/nikhilgiri047/code-auditor). See [LICENSE](LICENSE). This project is free to use, modify, and distribute.
+
+## Roadmap
+
+- [ ] Source map support for precise line-level attribution
+- [ ] npm audit integration for vulnerability database
+- [ ] GitHub Action for CI quality gate
+- [ ] VS Code extension with inline findings
+
+## Star this repo
+
+If code-auditor helps you catch issues before a pull request, please star the repo. It helps others discover the project.
+
+## Star history
+
+<p align="center">
+  <a href="https://star-history.com/#nikhilgiri047/code-auditor&Date"><img src="https://api.star-history.com/svg?repos=nikhilgiri047/code-auditor&type=Date" alt="Star history chart" width="600" /></a>
+</p>
